@@ -1,0 +1,51 @@
+.job-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  transition: box-shadow var(--transition), border-color var(--transition);
+}
+.job-card:hover {
+  box-shadow: var(--card-shadow-hover);
+  border-color: var(--input-border);
+}
+.job-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.job-card-icon {
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  background: var(--accent-light);
+  border: 1px solid var(--accent-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.job-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.job-card-company { font-size: 0.78rem; color: var(--text-secondary); margin: 0; }
+.job-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.job-card-desc { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.55; margin: 0; }
+.job-card-skills { display: flex; flex-wrap: wrap; gap: 5px; }
