@@ -4,20 +4,29 @@ import useAuthStore from '../store/authStore';
 import ThemeToggle from './ThemeToggle';
 import { logoutStudent } from '../api/studentApi';
 import { logoutRecruiter } from '../api/recruiterApi';
+import {
+  LogoIcon,
+  DashboardIcon,
+  BriefcaseIcon,
+  FileTextIcon,
+  UserIcon,
+  PlusIcon,
+  LogoutIcon
+} from './Icons';
 import './Sidebar.css';
 
 const studentLinks = [
-  { to: '/student/dashboard',    icon: '📊', label: 'Dashboard' },
-  { to: '/student/jobs',         icon: '💼', label: 'Browse Jobs' },
-  { to: '/student/applications', icon: '📋', label: 'My Applications' },
-  { to: '/student/profile',      icon: '👤', label: 'Profile' },
+  { to: '/student/dashboard',    icon: <DashboardIcon size={18} />, label: 'Dashboard' },
+  { to: '/student/jobs',         icon: <BriefcaseIcon size={18} />, label: 'Browse Jobs' },
+  { to: '/student/applications', icon: <FileTextIcon size={18} />,  label: 'My Applications' },
+  { to: '/student/profile',      icon: <UserIcon size={18} />,      label: 'Profile' },
 ];
 
 const recruiterLinks = [
-  { to: '/recruiter/dashboard',  icon: '📊', label: 'Dashboard' },
-  { to: '/recruiter/post-job',   icon: '➕', label: 'Post a Job' },
-  { to: '/recruiter/my-jobs',    icon: '💼', label: 'My Jobs' },
-  { to: '/recruiter/profile',    icon: '👤', label: 'Profile' },
+  { to: '/recruiter/dashboard',  icon: <DashboardIcon size={18} />, label: 'Dashboard' },
+  { to: '/recruiter/post-job',   icon: <PlusIcon size={18} />,      label: 'Post a Job' },
+  { to: '/recruiter/my-jobs',    icon: <BriefcaseIcon size={18} />, label: 'My Jobs' },
+  { to: '/recruiter/profile',    icon: <UserIcon size={18} />,      label: 'Profile' },
 ];
 
 const Sidebar = () => {
@@ -41,11 +50,11 @@ const Sidebar = () => {
       {/* Brand */}
       <div className="sidebar-brand">
         <div className="sidebar-logo">
-          <span>🚀</span>
+          <LogoIcon size={18} />
         </div>
         <div>
           <div className="sidebar-brand-name">JobTrackr</div>
-          <div className="sidebar-brand-role">{role === 'student' ? 'Student' : 'Recruiter'}</div>
+          <div className="sidebar-brand-role">{role === 'student' ? 'Student Portal' : 'Recruiter Portal'}</div>
         </div>
       </div>
 
@@ -78,7 +87,7 @@ const Sidebar = () => {
       <div className="sidebar-footer">
         <ThemeToggle />
         <button className="btn btn-ghost btn-sm sidebar-logout" onClick={handleLogout}>
-          <span>🚪</span> Logout
+          <LogoutIcon size={15} /> <span>Logout</span>
         </button>
       </div>
     </aside>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { MapPinIcon, BanknoteIcon, CalendarIcon, BuildingIcon } from './Icons';
 
 const typeColors = {
   'full-time': { bg: 'rgba(99,102,241,.15)', color: '#6366f1' },
@@ -21,7 +22,7 @@ const JobCard = ({ job, onApply, actionLabel = 'Apply Now', actionDisabled = fal
       {/* Header */}
       <div className="job-card-header">
         <div className="job-card-icon">
-          {job?.companyName?.[0]?.toUpperCase() || '🏢'}
+          {job?.companyName?.[0]?.toUpperCase() || <BuildingIcon size={18} />}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h3 className="job-card-title">{job?.title}</h3>
@@ -37,13 +38,17 @@ const JobCard = ({ job, onApply, actionLabel = 'Apply Now', actionDisabled = fal
 
       {/* Meta */}
       <div className="job-card-meta">
-        <span>📍 {job?.location}</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <MapPinIcon size={13} /> {job?.location}
+        </span>
         {job?.salary?.min && (
-          <span>💰 {job.salary.currency || 'INR'} {(job.salary.min / 100000).toFixed(1)}–{(job.salary.max / 100000).toFixed(1)} LPA</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <BanknoteIcon size={13} /> {job.salary.currency || 'INR'} {(job.salary.min / 100000).toFixed(1)}–{(job.salary.max / 100000).toFixed(1)} LPA
+          </span>
         )}
         {deadline && (
-          <span style={{ color: isExpired ? '#ef4444' : daysLeft <= 3 ? '#f97316' : 'var(--text-secondary)' }}>
-            🗓 {isExpired ? 'Expired' : `${daysLeft}d left`}
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: isExpired ? '#ef4444' : daysLeft <= 3 ? '#f97316' : 'var(--text-secondary)' }}>
+            <CalendarIcon size={13} /> {isExpired ? 'Expired' : `${daysLeft}d left`}
           </span>
         )}
       </div>

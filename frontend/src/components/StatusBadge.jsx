@@ -8,23 +8,14 @@ const StatusBadge = ({ status }) => {
     'interview-scheduled': 'Interview Scheduled',
     interviewed: 'Interviewed',
     selected: 'Selected',
+    offered: 'Offered',
     rejected: 'Rejected',
     withdrawn: 'Withdrawn',
   };
 
-  const dots = {
-    applied: '🔵',
-    shortlisted: '🟡',
-    'interview-scheduled': '🟠',
-    interviewed: '🔵',
-    selected: '🟢',
-    rejected: '🔴',
-    withdrawn: '⚫',
-  };
-
   return (
     <span className={`status-badge ${normalized}`}>
-      <span style={{ fontSize: '0.6rem' }}>{dots[normalized] || '⚪'}</span>
+      <span className="badge-dot" />
       {labels[normalized] || status}
     </span>
   );

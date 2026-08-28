@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import useAuthStore from '../../store/authStore';
 import { registerStudent } from '../../api/studentApi';
 import ThemeToggle from '../../components/ThemeToggle';
+import { LogoIcon, UserIcon, EyeIcon, EyeOffIcon } from '../../components/Icons';
 import './Auth.css';
 
 const StudentRegister = () => {
@@ -11,6 +12,7 @@ const StudentRegister = () => {
   const { setAuth } = useAuthStore();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm();
 
   const onSubmit = async (data) => {
@@ -37,17 +39,14 @@ const StudentRegister = () => {
 
   return (
     <div className="auth-page">
-      <div className="auth-glow auth-glow-1" />
-      <div className="auth-glow auth-glow-2" />
-
       <div className="auth-nav">
-        <Link to="/" className="auth-brand">🚀 <span>JobTrackr</span></Link>
+        <Link to="/" className="auth-brand"><LogoIcon size={18} /> <span>JobTrackr</span></Link>
         <ThemeToggle />
       </div>
 
       <div className="auth-card glass-card animate-scale-in" style={{ maxWidth: '560px' }}>
         <div className="auth-header">
-          <div className="auth-icon">🎓</div>
+          <div className="auth-icon"><UserIcon size={24} /></div>
           <h2>Create Student Account</h2>
           <p>Start tracking your applications today.</p>
         </div>
@@ -82,13 +81,23 @@ const StudentRegister = () => {
 
           <div className="form-group">
             <label className="form-label">Password</label>
-            <input
-              id="reg-password"
-              type="password"
-              className="form-input"
-              placeholder="Min 6 characters"
-              {...register('password', { required: 'Password is required', minLength: { value: 6, message: 'Min 6 characters' } })}
-            />
+            <div className="password-input-wrapper">
+              <input
+                id="reg-password"
+                type={showPassword ? 'text' : 'password'}
+                className="form-input"
+                placeholder="Min 6 characters"
+                {...register('password', { required: 'Password is required', minLength: { value: 6, message: 'Min 6 characters' } })}
+              />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+              </button>
+            </div>
             {errors.password && <span className="form-error">{errors.password.message}</span>}
           </div>
 

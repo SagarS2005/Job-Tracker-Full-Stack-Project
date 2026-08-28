@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware';
 const useThemeStore = create(
   persist(
     (set, get) => ({
-      theme: 'light',   // 'dark' | 'light'
+      theme: 'dark',   // 'dark' is default modern developer theme
 
       toggleTheme: () => {
         const next = get().theme === 'dark' ? 'light' : 'dark';
