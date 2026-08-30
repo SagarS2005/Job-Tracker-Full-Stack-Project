@@ -287,10 +287,14 @@ const getJobApplications = asyncHandler(async (req, res) => {
                 ]
             }
         },
-
-        //  Convert applicant array into a single object
         {
-            $unwind: "$Applicants"
+            $unwind: {
+                path: "$Applicants",
+                preserveNullAndEmptyArrays: true
+            }
+        },
+        {
+            $sort: { createdAt: -1 }
         }
     ])
 
@@ -300,6 +304,80 @@ const getJobApplications = asyncHandler(async (req, res) => {
             new apiResponse(200, applications, "Job applications fetched successfully")
         );
 })
+
+const getRecruiterApplications = asyncHandler(async (req, res) => {
+    if (req.userRole !== 'recruiter') {
+        throw new apiError(403, "Only recruiters can view their applications");
+    }
+
+    const jobs = await Job.find({ recruiterId: req.user._id }).select('_id');
+    const jobIds = jobs.map(j => j._id);
+
+    const applications = await Application.aggregate([
+        {
+            $match: {
+                jobId: { $in: jobIds }
+            }
+        },
+        {
+            $lookup: {
+                from: "jobs",
+                localField: "jobId",
+                foreignField: "_id",
+                as: "job",
+                pipeline: [
+                    {
+                        $project: {
+                            _id: 1,
+                            title: 1,
+                            companyName: 1,
+                            location: 1,
+                            employmentType: 1
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            $unwind: {
+                path: "$job",
+                preserveNullAndEmptyArrays: true
+            }
+        },
+        {
+            $lookup: {
+                from: "students",
+                localField: "userId",
+                foreignField: "_id",
+                as: "Applicants",
+                pipeline: [
+                    {
+                        $project: {
+                            _id: 1,
+                            name: 1,
+                            email: 1,
+                            branch: 1,
+                            resume: 1
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            $unwind: {
+                path: "$Applicants",
+                preserveNullAndEmptyArrays: true
+            }
+        },
+        {
+            $sort: { createdAt: -1 }
+        }
+    ]);
+
+    return res
+        .status(200)
+        .json(new apiResponse(200, applications, "Recruiter applications fetched successfully"));
+});
 
 const updateApplicationStatus = asyncHandler(async (req, res) => {
     if (req.userRole !== 'recruiter') {
@@ -315,6 +393,11 @@ const updateApplicationStatus = asyncHandler(async (req, res) => {
 
     if (!status || typeof status !== "string") {
         throw new apiError(400, "Application status is required");
+    }
+
+    const validStatuses = ["applied", "shortlisted", "interview-scheduled", "interviewed", "selected", "rejected"];
+    if (!validStatuses.includes(status)) {
+        throw new apiError(400, `Invalid status. Must be one of: ${validStatuses.join(", ")}`);
     }
 
     const job = await Job.findById(jobId);

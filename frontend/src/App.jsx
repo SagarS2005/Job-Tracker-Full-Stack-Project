@@ -16,11 +16,11 @@ import Applications        from './pages/student/Applications';
 import ApplicationDetail   from './pages/student/ApplicationDetail';
 import StudentProfile      from './pages/student/Profile';
 
-import RecruiterDashboard  from './pages/recruiter/Dashboard';
-import PostJob             from './pages/recruiter/PostJob';
-import MyJobs              from './pages/recruiter/MyJobs';
-import JobApplicants       from './pages/recruiter/JobApplicants';
-import RecruiterProfile    from './pages/recruiter/Profile';
+import RecruiterDashboard from './pages/recruiter/Dashboard';
+import PostJob            from './pages/recruiter/PostJob';
+import MyJobs             from './pages/recruiter/MyJobs';
+import JobApplicants      from './pages/recruiter/JobApplicants';
+import RecruiterProfile   from './pages/recruiter/Profile';
 
 const App = () => (
   <BrowserRouter>

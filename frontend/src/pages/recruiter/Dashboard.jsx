@@ -18,7 +18,6 @@ const RecruiterDashboard = () => {
         const res = await getMyJobs();
         const myJobs = res.data.data || [];
         setJobs(myJobs);
-        // Tally total applications across all jobs
         let count = 0;
         await Promise.allSettled(
           myJobs.map(async (job) => {

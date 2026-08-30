@@ -1,11 +1,14 @@
 # 🚀 JobTrackr — Placement & Job Tracker (MERN Full-Stack)
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-success?style=for-the-badge&logo=vercel)](https://job-tracker-delta-gold.vercel.app/)
 [![React](https://img.shields.io/badge/React-19.2-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.2-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?style=flat&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Cloudinary](https://img.shields.io/badge/Cloudinary-Media_Storage-3448C5?style=flat&logo=cloudinary&logoColor=white)](https://cloudinary.com/)
 [![License](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
+
+**Live Application:** 🌐 [https://job-tracker-delta-gold.vercel.app/](https://job-tracker-delta-gold.vercel.app/)
 
 **JobTrackr** is a full-stack platform designed to streamline campus placements and job recruitment. It features dual role-based workflows for **Students** and **Recruiters**, offering application lifecycle tracking, resume parsing & streaming, interactive analytics dashboards, and secure JWT authentication.
 
@@ -174,7 +177,7 @@ Student                        Recruiter                     Job                
 | `PATCH` | `/withdrawApplication/:applicationId` | Withdraw application | Student |
 | `DELETE` | `/deleteApplication/:applicationId` | Delete application record | Student |
 | `GET` | `/getJobApplications/:jobId` | Get all candidate applicants for a job | Recruiter Only |
-| `PATCH` | `/updateStatus/:jobId/:applicationId` | Update candidate hiring stage | Recruiter Only |
+| `PATCH` | `/updateStatus/:jobId/:applicationId` | Update candidate hiring stage (Select, Shortlist, etc.) | Recruiter Only |
 | `PATCH` | `/reject/:jobId/:applicationId` | Mark candidate application rejected | Recruiter Only |
 
 ---

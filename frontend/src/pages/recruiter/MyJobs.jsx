@@ -77,19 +77,19 @@ const MyJobs = () => {
             <button className="btn btn-primary" onClick={() => navigate('/recruiter/post-job')}>Post First Job</button>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {jobs.map((job) => (
               <div className="glass-card" key={job._id} style={{ padding: '20px 24px' }}>
-                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+                  <div style={{ flex: '1 1 300px', minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
-                      <h3 style={{ fontSize: '1rem' }}>{job.title}</h3>
+                      <h3 style={{ fontSize: '1.05rem', margin: 0 }}>{job.title}</h3>
                       <span className={`status-badge ${job.status === 'open' ? 'selected' : 'withdrawn'}`}>
                         {job.status}
                       </span>
                       <span className="chip" style={{ textTransform: 'capitalize' }}>{job.employmentType}</span>
                     </div>
-                    <div style={{ display: 'flex', gap: '14px', fontSize: '0.82rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', gap: '14px', fontSize: '0.82rem', color: 'var(--text-secondary)', flexWrap: 'wrap', marginTop: '6px' }}>
                       <span>📍 {job.location}</span>
                       <span>🗓 Deadline: {new Date(job.deadline).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                       {job.salary?.min && <span>💰 ₹{(job.salary.min / 100000).toFixed(1)}–{(job.salary.max / 100000).toFixed(1)} LPA</span>}
@@ -100,15 +100,19 @@ const MyJobs = () => {
                       </div>
                     )}
                   </div>
-                  <div style={{ display: 'flex', gap: '8px', flexShrink: 0, flexWrap: 'wrap' }}>
-                    <Link to={`/recruiter/jobs/${job._id}/applicants`} className="btn btn-ghost btn-sm">
-                      👥 Applicants
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <Link
+                      to={`/recruiter/jobs/${job._id}/applicants`}
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      👥 View Applicants
                     </Link>
                     <button
-                      className={`btn btn-sm ${job.status === 'open' ? 'btn-secondary' : 'btn-primary'}`}
+                      className={`btn btn-sm ${job.status === 'open' ? 'btn-ghost' : 'btn-primary'}`}
                       onClick={() => handleToggleStatus(job)}
                     >
-                      {job.status === 'open' ? '🔴 Close' : '🟢 Reopen'}
+                      {job.status === 'open' ? '🔴 Close Job' : '🟢 Reopen Job'}
                     </button>
                     <button className="btn btn-danger btn-sm" onClick={() => setConfirmDelete(job)}>
                       Delete
