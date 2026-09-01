@@ -27,7 +27,7 @@ const ApplicationDetail = () => {
   if (loading) return <div className="app-layout"><Sidebar /><Loader fullscreen /></div>;
   if (!app) return null;
 
-  const job = app.jobDescription || {};
+  const job = app.jobDescription || (typeof app.jobId === 'object' ? app.jobId : {});
 
   return (
     <div className="app-layout">
@@ -45,10 +45,11 @@ const ApplicationDetail = () => {
           <div className="glass-card" style={{ padding: '28px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h2 style={{ marginBottom: '4px' }}>{job.title}</h2>
+                <h2 style={{ marginBottom: '4px' }}>{job.title || 'Position'}</h2>
                 <div style={{ display: 'flex', gap: '12px', fontSize: '0.85rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
-                  <span>📍 {job.location}</span>
-                  <span style={{ textTransform: 'capitalize' }}>💼 {job.employmentType}</span>
+                  {job.companyName && <span>🏢 {job.companyName}</span>}
+                  {job.location && <span>📍 {job.location}</span>}
+                  {job.employmentType && <span style={{ textTransform: 'capitalize' }}>💼 {job.employmentType}</span>}
                   {job.salary?.min && <span>💰 ₹{(job.salary.min / 100000).toFixed(1)}–{(job.salary.max / 100000).toFixed(1)} LPA</span>}
                 </div>
               </div>

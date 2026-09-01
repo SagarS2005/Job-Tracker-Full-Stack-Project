@@ -26,15 +26,33 @@ const sendApplicaton = asyncHandler(async (req, res) => {
         throw new apiError(400, "This job is not accepting applications!, deadline has passed")
     }
 
-    // Prevent duplicate applications 
+    const { coverLetter } = req.body || {};
+
+    // Prevent duplicate applications or reapplying after rejection
     const existingApplication = await Application.findOne({
         userId: req.user._id,
         jobId: job._id
     });
+
     if (existingApplication) {
+        if (existingApplication.status === "rejected") {
+            throw new apiError(400, "Your application for this job was rejected. You cannot reapply.");
+        }
+        if (existingApplication.status === "selected") {
+            throw new apiError(400, "You have already been selected for this position.");
+        }
+        if (existingApplication.status === "withdrawn") {
+            // Reapply if previously withdrawn
+            existingApplication.status = "applied";
+            existingApplication.isDeletedByStudent = false;
+            existingApplication.coverLetter = coverLetter || "";
+            await existingApplication.save();
+            return res
+                .status(200)
+                .json(new apiResponse(200, existingApplication, "Reapplied for job successfully"));
+        }
         throw new apiError(409, "You have already applied for this job");
     }
-    const { coverLetter } = req.body || {};
 
     const application = await Application.create(
         {
@@ -106,14 +124,51 @@ const getApplication = asyncHandler(async (req, res) => {
         throw new apiError(400, "Invalid ApplicationId")
     }
 
-    const existApplication = await Application.findOne({ _id: applicationId, userId: req.user._id });
-    if (!existApplication) {
+    const applications = await Application.aggregate([
+        {
+            $match: {
+                _id: new mongoose.Types.ObjectId(applicationId),
+                userId: req.user._id,
+                isDeletedByStudent: { $ne: true }
+            }
+        },
+        {
+            $lookup: {
+                from: "jobs",
+                localField: "jobId",
+                foreignField: "_id",
+                as: "jobDescription",
+                pipeline: [
+                    {
+                        $project: {
+                            title: 1,
+                            description: 1,
+                            location: 1,
+                            employmentType: 1,
+                            salary: 1,
+                            deadline: 1,
+                            skills: 1,
+                            companyName: 1
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            $unwind: {
+                path: "$jobDescription",
+                preserveNullAndEmptyArrays: true
+            }
+        }
+    ]);
+
+    if (!applications || applications.length === 0) {
         throw new apiError(404, "Application not found")
     }
 
     return res
         .status(200)
-        .json(new apiResponse(200, existApplication, "Application fetched successfully"))
+        .json(new apiResponse(200, applications[0], "Application fetched successfully"))
 })
 
 const getAllApplications = asyncHandler(async (req, res) => {
@@ -123,9 +178,13 @@ const getAllApplications = asyncHandler(async (req, res) => {
     const { page = 1, limit = 10, sortBy, sortType, status } = req.query;
     const pipeline = [];
 
-    // scope to the current student first — must come before pagination
-    pipeline.push({ $match: { userId: req.user._id } }); // all applied jobs of user are here
-
+    // scope to the current student first and filter out soft-deleted applications
+    pipeline.push({
+        $match: {
+            userId: req.user._id,
+            isDeletedByStudent: { $ne: true }
+        }
+    });
 
     if (status) {
         pipeline.push({ $match: { status } });
@@ -159,16 +218,19 @@ const getAllApplications = asyncHandler(async (req, res) => {
                         employmentType: 1,
                         salary: 1,
                         deadline: 1,
-                        skills: 1
+                        skills: 1,
+                        companyName: 1
                     }
                 }
             ]
         }
     },
-        {
-            $unwind: "$jobDescription"
+    {
+        $unwind: {
+            path: "$jobDescription",
+            preserveNullAndEmptyArrays: true
         }
-    )
+    });
 
     const applicationAggregate = Application.aggregate(pipeline);
 
@@ -184,40 +246,10 @@ const getAllApplications = asyncHandler(async (req, res) => {
         .json(new apiResponse(200, result, "Applications fetched successfully"));
 });
 
-// const updateApplication = asyncHandler(async (req, res) => {
-//     const { applicationId } = req.params;
-//     const { companyName, role, type, appliedDate, deadline, salary } = req.body;
-
-//     if (!isValidObjectId(applicationId)) {
-//         throw new apiError(400, "Invalid Application Id");
-//     }
-
-//     const application = await Application.findOne({ _id: applicationId, userId: req.user._id });
-
-//     if (!application) {
-//         throw new apiError(404, "Application not found");
-//     }
-
-//     // only touch fields that were actually sent — avoids wiping existing
-//     // values with `undefined` on a partial update
-//     if (companyName !== undefined) application.companyName = companyName;
-//     if (role !== undefined) application.role = role;
-//     if (type !== undefined) application.type = type;
-//     if (appliedDate !== undefined) application.appliedDate = appliedDate;
-//     if (deadline !== undefined) application.deadline = deadline;
-//     if (salary !== undefined) application.salary = salary;
-
-//     await application.save();
-
-//     return res
-//         .status(200)
-//         .json(new apiResponse(200, application, "Application updated successfully"));
-// });
-
-// @desc   Delete an application
+// @desc   Delete an application (soft delete for student to preserve recruiter records & reapply protections)
 // @route  DELETE /api/applications/:id
 const deleteApplication = asyncHandler(async (req, res) => {
-    if (req.userRole!== "student") {
+    if (req.userRole !== "student") {
         throw new apiError(403, " Only students can remove their applications")
     }
     const { applicationId } = req.params;
@@ -226,7 +258,7 @@ const deleteApplication = asyncHandler(async (req, res) => {
         throw new apiError(400, "Invalid Application Id");
     }
 
-    const application = await Application.findOneAndDelete({
+    const application = await Application.findOne({
         _id: applicationId,
         userId: req.user._id,
     });
@@ -235,9 +267,12 @@ const deleteApplication = asyncHandler(async (req, res) => {
         throw new apiError(404, "Application not found");
     }
 
+    application.isDeletedByStudent = true;
+    await application.save();
+
     return res
         .status(200)
-        .json(new apiResponse(200, {}, "Application deleted successfully"));
+        .json(new apiResponse(200, {}, "Application removed successfully"));
 });
 
 

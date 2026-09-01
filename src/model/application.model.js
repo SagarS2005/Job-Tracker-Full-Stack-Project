@@ -58,6 +58,11 @@ const applicationSchema =
             coverLetter: {
                 type: String,
                 default: ""
+            },
+
+            isDeletedByStudent: {
+                type: Boolean,
+                default: false
             }
         },
         {
